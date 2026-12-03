@@ -1,0 +1,16 @@
+@ proto @
+typedef u8;
+identifier p;
+@@
+int ieee80211_remain_on_channel(...
+-				, const u8 *p
+				);
+
+@ def @
+typedef u8;
+identifier p;
+@@
+int ieee80211_remain_on_channel(...
+-				, const u8 *p
+				)
+{ ... }

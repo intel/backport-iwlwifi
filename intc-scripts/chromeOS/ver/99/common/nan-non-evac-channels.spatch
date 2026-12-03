@@ -1,0 +1,29 @@
+// The NL80211_CMD_NAN_SET_NON_EVAC_CHANNELS command and its cfg80211 types
+// (struct cfg80211_nan_non_evac_channels and the nan_set_non_evac_channels op)
+// do not exist in the ChromeOS cfg80211. Strip the mac80211 implementation.
+
+// Remove the cfg80211_ops registration and its wrapper in cfg.c
+@nan_non_evac@
+identifier ops;
+identifier fn;
+@@
+struct cfg80211_ops ops = {
+...,
+-	.nan_set_non_evac_channels = fn,
+...
+};
+
+@@
+identifier nan_non_evac.fn;
+@@
+-fn(...) { ... }
+
+// Remove the mac80211 implementation in nan.c
+@@
+@@
+-ieee80211_nan_set_non_evac_channels(...) { ... }
+
+// Remove the declaration in ieee80211_i.h
+@@
+@@
+-int ieee80211_nan_set_non_evac_channels(...);

@@ -1,0 +1,18 @@
+@@
+typedef u8;
+attribute name __packed;
+@@
+struct ieee80211_uhr_cap_mac {
+-	u8 mac_cap[6];
++	u8 mac_cap[5];
+} __packed;
+
+@@
+typedef u8, __le32;
+attribute name __packed;
+@@
+struct ieee80211_uhr_cap_phy {
+-	__le32 cap;
+-	u8 reserved;
++	u8 cap;
+} __packed;

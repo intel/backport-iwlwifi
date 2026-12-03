@@ -1,0 +1,24 @@
+// Revert net/mac80211 "simplify airtime_flags_write()": the Aluminium/Android
+// base kernel does not export kstrtou16_from_user(), so modpost fails to link
+// iwl7000_mac80211.ko. Restore the manual copy_from_user()+kstrtou16() form,
+// which only uses symbols the target kernel exports.
+@@
+identifier user_buf, count, ret;
+expression flags;
+@@
+-	int ret;
+-
+-	ret = kstrtou16_from_user(user_buf, count, 0, &flags);
+-	return ret ? : count;
++	char buf[16];
++	if (count >= sizeof(buf))
++		return -EINVAL;
++	if (copy_from_user(buf, user_buf, count))
++		return -EFAULT;
++	if (count && buf[count - 1] == '\n')
++		buf[count - 1] = '\0';
++	else
++		buf[count] = '\0';
++	if (kstrtou16(buf, 0, &flags))
++		return -EINVAL;
++	return count;

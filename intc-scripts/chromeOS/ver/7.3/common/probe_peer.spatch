@@ -1,0 +1,18 @@
+@func@
+@@
+static int
+-ieee80211_probe_peer
++ieee80211_probe_client
+ (...)
+{ ... }
+
+// Restore the ops-table designator and the function it points to.
+@ops@
+identifier ops_var;
+@@
+ struct cfg80211_ops ops_var = {
+	...,
+-	.probe_peer = ieee80211_probe_peer,
++	.probe_client = ieee80211_probe_client,
+	...,
+ };
