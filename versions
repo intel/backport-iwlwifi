@@ -1,0 +1,6 @@
+BACKPORTS_VERSION="(see git)"
+BACKPORTED_KERNEL_VERSION="(see git)"
+BACKPORTED_KERNEL_NAME="iwlwifi"
+
+BACKPORTS_GIT_TRACKED="iwlwifi-stack-dev:tags/jenkins-Core_build_core24.90-40^0:jenkins-Core_manual_signed_core24.90-60:deb41dc76f"
+BACKPORTS_BUILD_TSTAMP=\"Nov 08 2026 13:27:23\"

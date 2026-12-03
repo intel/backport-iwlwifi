@@ -1,0 +1,143 @@
+// Revert the net/mac80211 side of
+// "wifi: cfg80211: convert cookie output to input parameter".
+// ChromeOS base kernels still define the remain_on_channel / mgmt_tx /
+// probe_peer ops with an output "u64 *cookie", so restore that here.
+
+// remain_on_channel: definition
+@@
+parameter list pb, pa;
+identifier cookie;
+@@
+ int ieee80211_remain_on_channel(pb,
+-                                u64 cookie,
++                                u64 *cookie,
+                                 pa)
+ { ... }
+
+// remain_on_channel: prototype
+@@
+parameter list pb, pa;
+@@
+ int ieee80211_remain_on_channel(pb,
+-                                u64 cookie,
++                                u64 *cookie,
+                                 pa);
+
+// mgmt_tx: definition
+@@
+parameter list pl;
+identifier cookie;
+@@
+ int ieee80211_mgmt_tx(pl,
+-                      u64 cookie)
++                      u64 *cookie)
+ { ... }
+
+// mgmt_tx: prototype
+@@
+parameter list pl;
+@@
+ int ieee80211_mgmt_tx(pl,
+-                      u64 cookie);
++                      u64 *cookie);
+
+// probe_peer: definition (static in cfg.c)
+@@
+parameter list pl;
+identifier cookie;
+@@
+ static int ieee80211_probe_peer(pl,
+-                                u64 cookie)
++                                u64 *cookie)
+ { ... }
+
+// The internal helpers still take an output u64 *cookie, so pass the
+// pointer straight through instead of taking the address of a value.
+@@
+identifier cookie;
+expression local, skb;
+@@
+ ieee80211_attach_ack_skb(local, skb,
+-                         &cookie,
++                         cookie,
+                          ...)
+
+@@
+identifier cookie;
+expression a, b, c, d;
+@@
+ ieee80211_start_roc_work(a, b, c, d,
+-                         &cookie,
++                         cookie,
+                          ...)
+
+@@
+@@
+ struct ieee80211_local {
+ 	...
+ 	unsigned long hw_roc_start_time;
++	u64 roc_cookie_counter;
++
+ 	...
+ };
+
+@@
+@@
++u64 ieee80211_mgmt_tx_cookie(struct ieee80211_local *local);
+ int ieee80211_attach_ack_skb(struct ieee80211_local *local, struct sk_buff *skb,
+ 			     u64 *cookie, gfp_t gfp);
+
+@@
+@@
++u64 ieee80211_mgmt_tx_cookie(struct ieee80211_local *local)
++{
++	lockdep_assert_wiphy(local->hw.wiphy);
++
++	local->roc_cookie_counter++;
++
++	/* wow, you wrapped 64 bits ... more likely a bug */
++	if (WARN_ON(local->roc_cookie_counter == 0))
++		local->roc_cookie_counter++;
++
++	return local->roc_cookie_counter;
++}
++
+ int ieee80211_attach_ack_skb(struct ieee80211_local *local, struct sk_buff *skb,
+ 			     u64 *cookie, gfp_t gfp)
+ { ... }
+
+@@
+@@
+ int ieee80211_attach_ack_skb(struct ieee80211_local *local, struct sk_buff *skb,
+ 			     u64 *cookie, gfp_t gfp)
+ {
+ <...
++	*cookie = ieee80211_mgmt_tx_cookie(local);
+ 	IEEE80211_SKB_CB(ack_skb)->ack.cookie = *cookie;
+ ...>
+ }
+
+@@
+@@
+-	if (!txskb)
+-		roc->cookie = *cookie;
+-	else
+-		roc->mgmt_tx_cookie = *cookie;
++	if (!txskb) {
++		roc->cookie = ieee80211_mgmt_tx_cookie(local);
++		*cookie = roc->cookie;
++	} else {
++		roc->mgmt_tx_cookie = *cookie;
++	}
+
+@@
+@@
+ 	if (!params->dont_wait_for_ack) {
+ 		ret = ieee80211_attach_ack_skb(local, skb, cookie, GFP_KERNEL);
+ 		if (ret) {
+ 			kfree_skb(skb);
+ 			goto out_unlock;
+ 		}
++	} else {
++		*cookie = 0xffffffff;
+ 	}

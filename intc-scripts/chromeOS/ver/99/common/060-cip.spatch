@@ -1,0 +1,77 @@
+@@
+function func =~ "ieee80211_add_key|ieee80211_del_key|ieee80211_get_key|ieee80211_lookup_key";
+@@
+ func(...,
+-enum nl80211_key_type type,
++bool pairwise,
+ ...)
+{
+...
+?-	bool pairwise = ...;
+?-	bool cigtk = ...;
++	bool cigtk = false;
+
+<...
+	ieee80211_lookup_key(...,
+-			     type,
++			     pairwise,
+			     ...)
+...>
+}
+
+@@
+@@
+-	IEEE80211_KEY_FLAG_CIP
++	0 /* IEEE80211_KEY_FLAG_CIP */
+
+@@
+identifier type;
+@@
+-	if (type == NL80211_KEYTYPE_CIGTK) { ... }
+
+@@
+identifier type;
+@@
+-	bool cigtk = type == NL80211_KEYTYPE_CIGTK;
++	bool cigtk = false; /* No CIGTK key type */
+
+@@
+identifier params;
+@@
+-	if (params->sta_flags_set & BIT(NL80211_STA_FLAG_CIP)) { ... }
+
+@@
+expression E;
+@@
+	assoc_data->cip =
+-		E;
++		false; /* CIP not supported by cfg80211 */
+
+@@
+identifier sta;
+identifier params;
+@@
+-	if (sta->sta.cip && !params->cip_cap_set) { ... }
+
+@@
+identifier params;
+@@
+-	if (params->cip_cap_set) { ... }
+
+@@
+@@
+ieee80211_put_cip_cap(...)
+{
+- ...
++ return 0;
+}
+
+@@
+@@
+-static bool iwl_mld_is_cip_supported(...) { ... }
+
+@@
+@@
+-	if (iwl_mld_is_cip_supported(...)) {
+-		...
+-	}

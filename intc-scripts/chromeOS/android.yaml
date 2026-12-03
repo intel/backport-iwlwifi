@@ -1,0 +1,54 @@
+#
+# Notes:
+#  - dirname cannot be "android" since that's the
+#    generic dir used for all
+#
+- ipt-fatcat:
+  - manifest: https://af01p-il.devtools.intel.com/artifactory/wcd-binaries-local/DevOps/Aluminium_Android/manifest_16277243.xml
+    target: fatcat
+    # remaining entries are internal
+    kernel-version: 6.18
+    dirname: ipt
+    buildfile: BUILD_ipt.bazel
+    uhr_d1_4: true
+    probe: true
+- ipt-ocelot:
+  - manifest: https://af01p-il.devtools.intel.com/artifactory/wcd-binaries-local/DevOps/Aluminium_Android/wonder_manifests/manifest_wonder_update_15890038.xml
+    target: ocelot
+    perci: true
+    # remaining entries are internal
+    kernel-version: 6.18
+    dirname: ipt
+    buildfile: BUILD_ipt.bazel
+    uhr_d1_4: true
+    probe: false
+- ipt-atria:
+  - manifest: https://af01p-il.devtools.intel.com/artifactory/wcd-binaries-local/DevOps/Aluminium_Android/wonder_manifests/manifest_wonder_kernel_2026_WW36_N.xml
+    target: atria
+    perci: true
+    # remaining entries are internal
+    kernel-version: 6.18
+    dirname: ipt
+    buildfile: BUILD_ipt.bazel
+    uhr_d1_4: true
+    probe: false
+- google-fatcat:
+  - manifest: https://af01p-il.devtools.intel.com/artifactory/wcd-binaries-local/DevOps/Aluminium_Android/wonder_manifests/frozen_manifest-aluminium_wonder_update_iwlwifi_build_and_pack-29738-2026-07-18_22-46-49.xml
+    target: fatcat
+    # Used by android-mirror - this must stay in perCI unless you change android-mirror
+    perci: true
+    # remaining entries are internal
+    kernel-version: 6.18
+    dirname: google
+    buildfile: BUILD_google.bazel
+    probe: false
+    uhr_d1_4: true
+- google-ocelot:
+  - manifest: TBD
+    target: ocelot
+    # remaining entries are internal
+    kernel-version: 6.18
+    dirname: google
+    buildfile: BUILD_google.bazel
+    probe: false
+    uhr_d1_4: true

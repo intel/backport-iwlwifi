@@ -1,0 +1,50 @@
+// Revert "wifi: cfg80211: convert tx_control_port cookie to input parameter".
+// ChromeOS base kernels keep the tx_control_port op's nullable output
+// "u64 *cookie", and since nothing pre-assigns it any more the cookie has to
+// be generated in ieee80211_store_ack_skb() again.
+
+// tx_control_port: definition
+@@
+parameter list pl;
+identifier cookie;
+@@
+ int ieee80211_tx_control_port(pl,
+-                              u64 cookie)
++                              u64 *cookie)
+ { ... }
+
+// tx_control_port: prototype
+@@
+parameter list pl;
+@@
+ int ieee80211_tx_control_port(pl,
+-                              u64 cookie);
++                              u64 *cookie);
+
+// ieee80211_store_ack_skb, the cookie generator for this path
+@@
+type T;
+parameter list pl;
+identifier cookie;
+expression ack_skb;
+@@
+ static T ieee80211_store_ack_skb(pl,
+-                                 u64 cookie)
++                                 u64 *cookie)
+ {
+ <...
+-			if (cookie)
+-				IEEE80211_SKB_CB(ack_skb)->ack.cookie = cookie;
++			if (cookie) {
++				*cookie = ieee80211_mgmt_tx_cookie(local);
++				IEEE80211_SKB_CB(ack_skb)->ack.cookie = *cookie;
++			}
+ ...>
+ }
+
+// "no TX status wanted" is a NULL pointer again, not a 0 value
+@@
+expression local, skb;
+@@
+- ieee80211_store_ack_skb(local, skb, 0)
++ ieee80211_store_ack_skb(local, skb, NULL)

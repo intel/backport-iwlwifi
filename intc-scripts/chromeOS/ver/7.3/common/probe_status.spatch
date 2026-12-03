@@ -1,0 +1,17 @@
+// Revert the net/mac80211/ changes of
+// "wifi: cfg80211/nl80211: add STA-mode peer probing".
+//
+// The only mac80211 change was passing the new link_id argument to
+// cfg80211_probe_status(). Drop it to restore the old call signature.
+// Bind the argument as an expression so this keeps matching regardless
+// of what it is (a bare -1, or a link_valid ? link_id : -1 ternary).
+//
+// Apply with:
+//   spatch --sp-file revert-probe-status-mac80211.cocci --in-place --dir net/mac80211
+
+@@
+expression dev, peer, cookie, link_id, acked, ack_signal, valid, flags;
+@@
+ cfg80211_probe_status(dev, peer, cookie,
+-                      link_id,
+                       acked, ack_signal, valid, flags)

@@ -1,0 +1,154 @@
+{
+    "inputs": [
+    {
+      "type": "promptString",
+      "id": "jira_api_key",
+      "description": "API Key for JIRA MCP Server",
+      "password": true
+    },
+
+    {
+      "type": "promptString",
+      "id": "wiki_api_key",
+      "description": "API Key for Wiki MCP Server",
+      "password": true
+    },
+
+    {
+      "type": "promptString",
+      "id": "coverity_api_key",
+      "description": "API Key for Coverity MCP Server",
+      "password": true
+    },
+
+    {
+      "type": "promptString",
+      "id": "artifactory_api_key",
+      "description": "API Key for Artifactory MCP Server",
+      "password": true
+    },
+
+    {
+      "type": "promptString",
+      "id": "my_username",
+      "description": "Windows Username (for MCP Servers)",
+      "password": false
+    },
+
+    {
+      "type": "promptString",
+      "id": "my_password",
+      "description": "Windows Password (for MCP Servers)",
+      "password": true
+    },
+
+    {
+      "type": "promptString",
+      "id": "jenkinsUsername",
+      "description": "Jenkins username for runtime API calls",
+      "password": false
+    },
+
+    {
+      "type": "promptString",
+      "id": "jenkinsMainAuthKey",
+      "description": "Jenkins MAIN API token",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "jenkinsSkynetAuthKey",
+      "description": "Jenkins SKYNET API token",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "jenkinsFwAuthKey",
+      "description": "Jenkins FW API token",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "jenkinsDevopsMasterAuthKey",
+      "description": "Jenkins DEVOPS_MASTER API token",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "jenkinsBtAuthKey",
+      "description": "Jenkins BT API token",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "jenkinsWindowsDriveAuthKey",
+      "description": "Jenkins WINDOWS_DRIVE API token",
+      "password": true
+    }
+
+  ],
+
+    "servers": {
+        "jira": {
+              "type": "http",
+              "url": "http://wcc-mcp-jira.intel.com/mcp",
+              "headers": {
+                "Authorization": "Bearer ${input:jira_api_key}"
+              }
+        },
+
+        "jenkins-mcp": {
+            "url": "http://WEIS1274.iil.intel.com:3001/jenkins-mcp/mcp",
+            "type": "http",
+          "headers": {
+            "X-Jenkins-Username": "${input:jenkinsUsername}",
+            "X-Jenkins-Main-Auth-Key": "${input:jenkinsMainAuthKey}",
+            "X-Jenkins-Skynet-Auth-Key": "${input:jenkinsSkynetAuthKey}",
+            "X-Jenkins-Fw-Auth-Key": "${input:jenkinsFwAuthKey}",
+            "X-Jenkins-Devops-Master-Auth-Key": "${input:jenkinsDevopsMasterAuthKey}"
+          }
+        },
+
+        "gerrit": {
+              "type": "http",
+              "url": "http://weis1274.iil.intel.com:3001/gerrit-mcp/mcp",
+              "headers": {
+                    "x-gerrit-username": "${input:my_username}",
+                    "x-gerrit-password": "${input:my_password}"
+              }
+        },
+
+        "coverity": {
+            "type": "http",
+            "url": "http://mcp-coverity.intel.com/mcp",
+            "headers": {
+              "X-Coverity-URL": "https://coverity.devtools.intel.com/prod7",
+              "X-Coverity-Username": "${input:my_username}",
+              "X-Coverity-Auth-Key": "${input:coverity_api_key}"
+            }
+        },
+
+        "artifactory-mcp": {
+            "url": "http://WEIS1274.iil.intel.com:3001/artifactory-mcp/mcp",
+            "type": "http",
+            "headers": {
+                "X-Artifactory-Username": "${input:my_username}",
+                "X-Artifactory-Auth-Key": "${input:artifactory_api_key}",
+                "X-Artifactory-Url-Name": "WIFI"
+            }
+        },
+
+        "mst-drop": {
+            "type": "stdio",
+            "command": "python3",
+            "args": [
+                "${workspaceFolder}/.github/skills/integrate-modem-sv-drop/mst_mcp_server.py"
+            ],
+            "env": {
+                "MST_USER": "${input:my_username}",
+                "MST_PASSWORD": "${input:my_password}"
+            }
+        },
+
+      }
+}

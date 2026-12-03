@@ -1,0 +1,11 @@
+// Inline IEEE80211_DEFAULT_AQL_TXQ_LIMIT_MC, added to cfg80211.h by
+// "wifi: mac80211: add AQL support for multicast packets".
+//
+// The ChromeOS base kernel's cfg80211 lacks this constant, so replace the
+// mac80211 use with its literal value to drop the dependency. Match the bare
+// identifier so the rule keeps firing wherever the use later moves.
+
+@@
+@@
+-IEEE80211_DEFAULT_AQL_TXQ_LIMIT_MC
++50000
