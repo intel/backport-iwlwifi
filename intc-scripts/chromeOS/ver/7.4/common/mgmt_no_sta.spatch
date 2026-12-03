@@ -1,0 +1,45 @@
+// Revert the net/mac80211/ changes that depend on the "no_sta" fields added to
+// struct cfg80211_mgmt_tx_params and struct cfg80211_rx_info by
+// "wifi: cfg80211: add attribute for TX/RX denoting there is no station".
+//
+// The ChromeOS base kernel's cfg80211 lacks both fields, so every mac80211 use
+// has to go. On that kernel no_sta can never be set - userspace cannot request
+// it and cfg80211 never fills it in - so dropping the tests keeps the code
+// doing exactly what it did before: the "no station" branches were dead.
+//
+// Bind the surrounding pieces as metavariables (the guarded statement, the rest
+// of the condition, the non-error side of the ternary) so the rules keep
+// matching after later patches reshape these call sites.
+
+// ieee80211_mgmt_tx(): the station lookup was unconditional before.
+@@
+expression params;
+statement S;
+@@
+-if (!params->no_sta)
+	S
+
+// ieee80211_mgmt_tx(): drop the extra test from the compound condition.
+@@
+expression params, E;
+@@
+-!params->no_sta && E
++E
+
+// ieee80211_mgmt_tx(): the error station is only meaningful with no_sta.
+@@
+expression params, E;
+@@
+-params->no_sta ? ERR_PTR(-ENOENT) : E
++E
+
+// ieee80211_rx_h_userspace_mgmt(): the field does not exist to report into.
+@@
+identifier info;
+expression E;
+@@
+ struct cfg80211_rx_info info = {
+	...,
+-	.no_sta = E,
+	...,
+ };

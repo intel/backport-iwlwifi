@@ -1,0 +1,5 @@
+@@
+expression E;
+identifier I;
+@@
+-I.assoc_encrypted = E;

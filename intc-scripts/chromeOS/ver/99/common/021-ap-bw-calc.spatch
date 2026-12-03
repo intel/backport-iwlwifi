@@ -1,0 +1,30 @@
+@@
+@@
+-ieee80211_calc_ap_he_and_lower(...) { ... }
++static enum ieee80211_sta_rx_bandwidth
++ieee80211_calc_ap_he_and_lower(struct cfg80211_beacon_data *params)
++{
++	/*
++	 * iwlwifi doesn't expect WiFi7 SoftAP with puncturing,
++	 * which would be the only case to have lower bandwidth
++	 * for HE and lower - just use max since we don't have
++	 * the necessary information from cfg80211 here.
++	 */
++	return IEEE80211_STA_RX_BW_MAX;
++}
+
+@@
+@@
+-ieee80211_calc_ap_eht_bw(...) { ... }
++static enum ieee80211_sta_rx_bandwidth
++ieee80211_calc_ap_eht_bw(struct cfg80211_beacon_data *params,
++                        enum ieee80211_sta_rx_bandwidth he_and_lower)
++{
++	/*
++	 * iwlwifi doesn't expect WiFi8 SoftAP with DBE, which
++	 * would be the only way to have lower bandwidth for EHT
++	 * and UHR-non-DBE clients - so just use max as we don't
++	 * have the necessary information from cfg80211 here.
++	 */
++	return IEEE80211_STA_RX_BW_MAX;
++}

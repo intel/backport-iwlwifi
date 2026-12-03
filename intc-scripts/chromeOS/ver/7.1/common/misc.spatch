@@ -1,0 +1,24 @@
+@@
+@@
+-#include <crypto/aes-cbc-macs.h>
+
+@@
+expression E;
+@@
+switch (E) {
+- case NL80211_AUTHTYPE_IEEE8021X:
++ /* case NL80211_AUTHTYPE_IEEE8021X */
+}
+
+@@
+expression req;
+@@
+-req->auth_type == NL80211_AUTHTYPE_IEEE8021X
++false
+
+@@
+@@
+static ssize_t aql_enable_write(...){
+-...
++return EINVAL;
+}

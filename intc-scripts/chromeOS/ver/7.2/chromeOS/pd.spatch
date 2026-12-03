@@ -1,0 +1,29 @@
+@@
+expression E, hdr, sdata;
+@@
+switch (E) {
+- case NL80211_IFTYPE_PD:
+-	return ieee80211_is_auth(hdr->frame_control) &&
+-	       ether_addr_equal(sdata->vif.addr, hdr->addr1);
+}
+
+// 2) PD as a fall-through / shared-body case label: keep the preceding
+//    case label and the shared body, drop only the PD label.
+@@
+expression E;
+identifier I;
+statement S;
+@@
+switch (E) {
+case I:
+- case NL80211_IFTYPE_PD:
+ S
+}
+
+// 3) PD as the trailing conjunct of a boolean expression: drop the term
+//    together with its leading &&.
+@@
+expression E, sdata;
+@@
+  E
+- && sdata->vif.type != NL80211_IFTYPE_PD
